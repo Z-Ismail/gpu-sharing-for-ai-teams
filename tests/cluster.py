@@ -12,7 +12,6 @@ import os
 import subprocess
 import sys
 import time
-from datetime import datetime
 from pathlib import Path
 
 import yaml
@@ -31,10 +30,6 @@ def kubectl(*args, stdin=None, check=True):
 
 def get(kind, *args):
     return json.loads(kubectl("get", kind, "-o", "json", *args).stdout)["items"]
-
-
-def when(text):
-    return datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()
 
 
 def borrower(name, team, **env):
@@ -64,8 +59,10 @@ def submit(*jobs):
             k: v for k, v in j["metadata"]["labels"].items() if "queue-name" not in k}}}
         for j in jobs]}))  # fmt: skip
     time.sleep(2)
+    queued = time.time()
     kubectl("apply", "-f", "-", stdin=json.dumps(
         {"apiVersion": "v1", "kind": "List", "items": list(jobs)}))  # fmt: skip
+    return queued
 
 
 class Watch:
@@ -109,13 +106,15 @@ class Watch:
 
 
 def owner_ready(name, team, pods):
+    """The time when both of the owner's pods were first seen ready. Kubernetes' own times are
+    rounded down to a second, which would make the wait look shorter than it was."""
     ready = [
-        when(c["lastTransitionTime"])
+        p
         for p in get("pods", "-n", team, "-l", f"job-name={name}")
         for c in p["status"].get("conditions", [])
         if c["type"] == "Ready" and c["status"] == "True"
     ]
-    return max(ready) if len(ready) >= pods else None
+    return time.time() if len(ready) >= pods else None
 
 
 def take_back(w, prefix, right, during=lambda: None, **env):
@@ -123,8 +122,7 @@ def take_back(w, prefix, right, during=lambda: None, **env):
     submit(*[borrower(n, ["fraud", "search"][i % 2], **env) for i, n in enumerate(names)])
     w.all_started(names)
     time.sleep(12)
-    submit(owner(f"{prefix}-owner", "fraud", 2))
-    asked = time.time()
+    asked = submit(owner(f"{prefix}-owner", "fraud", 2))
     during()
     ready = w.until(lambda: owner_ready(f"{prefix}-owner", "fraud", 2), "the owner to start")
     ok = w.finish(names, right)
@@ -132,6 +130,7 @@ def take_back(w, prefix, right, during=lambda: None, **env):
     kubectl("delete", "jobs", "--all", "-n", "fraud", "--wait=false")
     kubectl("delete", "jobs", "--all", "-n", "search", "--wait=false")
     return {
+        "asked_at": round(asked, 2),
         "owner_waited_s": round(ready - asked, 1),
         "jobs_stopped": len(stopped),
         "steps_redone": sum(w.redone(n) for n in names),

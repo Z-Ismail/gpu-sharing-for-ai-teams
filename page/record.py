@@ -67,7 +67,7 @@ def make(pods, saves, prefix, out):
         path = Path(saves, r["job"], "events.jsonl")
         ev = [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
         ev = [e for e in ev if e["pid"] == name]
-        copy = {"job": r["job"], "team": r["team"], "machine": r["node"], "asked": r["seen"]}
+        copy = {"job": r["job"], "team": r["team"], "machine": r["node"]}
         if ev:
             steps = [(e["t"], e["step"]) for e in ev if e["event"] in ("start", "step")]
             copy |= {"start": ev[0]["t"], "end": ev[-1]["t"], "steps": steps[::20] + steps[-1:]}
@@ -88,14 +88,14 @@ def make(pods, saves, prefix, out):
         c["machine"] = {"kind-worker": 1, "kind-worker2": 2, "kind-worker3": 3}.get(
             (c["machine"] or "").replace("gpushare-", "kind-"), 0
         )
-        c["asked"], c["start"], c["end"] = shift(c["asked"]), shift(c["start"]), shift(c["end"])
+        c["start"], c["end"] = shift(c["start"]), shift(c["end"])
         c["steps"] = [[shift(t), s] for t, s in c.get("steps", [])]
         c["marks"] = [{**m, "t": shift(m["t"])} for m in c.get("marks", [])]
     copies.sort(key=lambda c: c["start"] or 0)
-    Path(out).write_text(json.dumps(copies, separators=(",", ":")) + "\n")
+    Path(out).write_text(json.dumps({"zero": zero, "copies": copies}, separators=(",", ":")) + "\n")
     for c in copies:
         saves_made = sum(m["event"] == "saved" for m in c["marks"])
-        print(c["job"], c["team"], c["machine"], c["asked"], c["start"], c["end"], saves_made)
+        print(c["job"], c["team"], c["machine"], c["start"], c["end"], saves_made)
 
 
 if __name__ == "__main__":

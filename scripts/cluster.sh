@@ -47,6 +47,6 @@ for _ in 1 2 3 4 5 6; do # Kueue can take a few more seconds to answer after it 
   if helm upgrade --install gpushare deploy/chart -n gpushare --create-namespace \
     --set 'teams[0].name=fraud,teams[0].gpus=12,teams[1].name=search,teams[1].gpus=12' \
     --set saves.hostPath=/saves; then break; fi
-  sleep 5
+  echo "Kueue is still starting. Trying again."; sleep 5
 done
 kubectl -n gpushare rollout status deploy/gpushare-controller --timeout=90s

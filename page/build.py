@@ -44,13 +44,14 @@ def mark(c, event):
     return next((m for m in c["marks"] if m["event"] == event), None)
 
 
-def handover(copies, waited):
+def handover(recording, result):
+    copies, waited = recording["copies"], result["owner_waited_s"]
     copies = name(place([c for c in copies if c["start"] is not None and c["end"] is not None]))
     owners = [c for c in copies if "owner" in c["job"]]
     stopped = [c for c in copies if mark(c, "asked_to_stop")]
     back = [c for c in copies if c["steps"] and c["steps"][0][1] > 0]
     ready = max(c["start"] for c in owners)
-    asked = ready - waited  # as timed by tests/cluster.py
+    asked = round(result["asked_at"] - recording["zero"], 2)
     saves = [f"{c['name']} at step {mark(c, 'asked_to_stop')['step']}" for c in stopped]
     end = max(c["end"] for c in copies)
     story = [
@@ -154,7 +155,7 @@ def main():
         "recordings": [
             handover(
                 read("recordings/handover.json"),
-                read("cluster.json")["owner takes cards back"][ROUND]["owner_waited_s"],
+                read("cluster.json")["owner takes cards back"][ROUND],
             )
         ],
         "kills": kills,
@@ -171,7 +172,7 @@ def main():
     }
     if cut := read("recordings/machine.json"):
         after = read("cluster.json")["machine drops off the network"][0]["running_again_after_s"]
-        data["recordings"].append(machine(cut, after))
+        data["recordings"].append(machine(cut["copies"], after))
     html = (HERE / "template.html").read_text()
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     (HERE / "index.html").write_text(html.replace("/*DATA*/null", text))
