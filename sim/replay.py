@@ -81,7 +81,14 @@ class Job:
         return self.saved + max(now - self.began, 0) // every * every
 
 
-def replay(jobs: list[Job], share: dict[str, int], way: Way, a: Assumptions, end: float) -> dict:
+def replay(
+    jobs: list[Job],
+    share: dict[str, int],
+    way: Way,
+    a: Assumptions,
+    end: float,
+    watch: list | None = None,
+) -> dict:
     jobs = [replace(j, stops=[]) for j in jobs]
     rng = random.Random(a.seed)
     total = free = sum(share.values())
@@ -212,6 +219,8 @@ def replay(jobs: list[Job], share: dict[str, int], way: Way, a: Assumptions, end
 
     while events:
         now, _, kind, j, n = heapq.heappop(events)
+        while watch is not None and len(watch) * 3600 <= min(now, end):
+            watch.append(sum(len(q) for q in waiting.values()))
         if now > end:
             break
         if kind == "arrive":
@@ -299,6 +308,7 @@ def main() -> None:
     p.add_argument("--data", type=Path, required=True, help="the unzipped Helios data folder")
     p.add_argument("--clusters", default="Earth,Saturn,Uranus,Venus")
     p.add_argument("--out", type=Path)
+    p.add_argument("--record", type=Path, help="also write jobs waiting by hour, for the page")
     a = p.parse_args()
     base = Assumptions()
     tries = {
@@ -323,6 +333,13 @@ def main() -> None:
             print(f"  {n:22}", *r.values())
         for t, r in result["clusters"][name]["other assumptions"].items():
             print(f"  {t:36}", {n: v["gpu_hours_redone"] for n, v in r.items()})
+    if a.record:
+        # jobs waiting, hour by hour, on the cluster whose waits match the record best
+        jobs, share, end, about = load(a.data / "Uranus")
+        waiting = {"fixed": [], "this": []}
+        for way, watch in waiting.items():
+            replay(jobs, share, WAYS[way], base, end, watch)
+        a.record.write_text(json.dumps({"about": about, "waiting": waiting}) + "\n")
     if a.out:
         a.out.write_text(json.dumps(result, indent=2) + "\n")
 

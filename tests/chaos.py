@@ -96,12 +96,13 @@ def interrupt(folder, name, steps, rng, strays, saver):
 
 def torture(folder, name, steps, kills, seed, saver):
     rng = random.Random(seed)
-    done, strays = collections.Counter(), []
+    done, strays, log = collections.Counter(), [], []
     for _ in range(kills):
         way = interrupt(folder, name, steps, rng, strays, saver)
         if way is None:
             break
         done[way] += 1
+        log.append([time.time(), way])
         for item in [s for s in strays if s[0] < time.time()]:
             item[1].send_signal(signal.SIGCONT)
             strays.remove(item)
@@ -111,7 +112,23 @@ def torture(folder, name, steps, kills, seed, saver):
         start(folder, name, steps, saver).wait()
         if any(e["event"] == "done" for e in events(folder, name)):
             break
-    return done
+    return done, log
+
+
+def timeline(folder, name, log, right):
+    """One job's whole life, small enough to draw: when each start began, how far it got, and
+    when it was killed. Times are seconds since the job first started."""
+    ev = events(folder, name)
+    if not ev:
+        return {"points": [], "kills": [], "end": "stuck"}
+    zero, points = ev[0]["t"], []
+    for e in ev:
+        t = round(e["t"] - zero, 2)
+        if e["event"] != "step" or not points or t - points[-1][0] >= 0.25:
+            points.append([t, e["step"]])
+    done = [e["model"] for e in ev if e["event"] == "done"]
+    end = "stuck" if not done else "right" if set(done) == {right} else "wrong"
+    return {"points": points, "kills": [[round(t - zero, 2), w] for t, w in log], "end": end}
 
 
 def main():
@@ -123,17 +140,19 @@ def main():
     a.add_argument("--steps", type=int, default=900)
     a.add_argument("--saver", choices=["safe", "plain"], default="safe")
     a.add_argument("--out")
+    a.add_argument("--record", help="also write each job's timeline here, for the page")
     a = a.parse_args()
     folder = tempfile.mkdtemp(prefix="chaos-")
     start(folder, "untouched", a.steps).wait()
     right = events(folder, "untouched")[-1]["model"]
     jobs = [f"job-{i}" for i in range(-(-a.kills // a.per_job))]
     with ThreadPoolExecutor(a.workers) as pool:
-        done = list(
-            pool.map(
+        done, logs = zip(
+            *pool.map(
                 lambda i: torture(folder, jobs[i], a.steps, a.per_job, a.seed * 1000 + i, a.saver),
                 range(len(jobs)),
-            )
+            ),
+            strict=True,
         )
     kinds, wrong, seen = sum(done, collections.Counter()), [], collections.Counter()
     backwards, stuck = 0, []
@@ -162,6 +181,9 @@ def main():
     if a.out:
         Path(a.out).parent.mkdir(exist_ok=True)
         Path(a.out).write_text(json.dumps(result, indent=2) + "\n")
+    if a.record:
+        lives = [timeline(folder, n, log, right) for n, log in zip(jobs, logs, strict=True)]
+        Path(a.record).write_text(json.dumps(lives, separators=(",", ":")) + "\n")
     sys.exit(bool(wrong or stuck or backwards))
 
 
