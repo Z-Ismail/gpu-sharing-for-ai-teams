@@ -24,7 +24,19 @@ The usual way was killed fewer times because most of its jobs broke early on. Th
 
 ### On a real cluster
 
-CLUSTER_TABLE
+A Kubernetes test cluster of 3 machines, each with 8 simulated GPUs. All 24 were lent to six training jobs when each test began, except the last, which used one job.
+
+| Test | Rounds | What happened |
+| --- | --- | --- |
+| The owner wants 8 GPUs back | 6 | It had them in 2.6 to 2.7 seconds. Nothing was repeated |
+| The controller is killed during a handover | 3 | 2.7 to 2.8 seconds. Nothing was repeated |
+| Borrowers are given no time to save | 2 | They went back to their last regular save and repeated 317 and 335 steps of training |
+| A machine drops off the network | 2 | The job was running elsewhere after 60 and 63 seconds. The cut-off copy stopped itself 7 to 9 seconds later |
+| A borrowing job that can't be stopped safely | 3 kinds | All refused when submitted |
+
+Every job in every round ended with exactly the right model. These are small models that save in a moment. A real job would take as long as its save takes, up to the limit.
+
+With Kubernetes' usual settings, an earlier test took almost 6 minutes to restart a job from a lost machine.
 
 ### Replaying 417,314 real jobs
 
@@ -48,7 +60,7 @@ You need Docker, [kind](https://kind.sigs.k8s.io), kubectl and Helm. No GPUs: th
 scripts/cluster.sh                                    # 3 machines, Kueue and this project
 kubectl apply -f examples/borrow.yaml                 # a job on borrowed GPUs
 kubectl -n gpushare logs deploy/gpushare-controller -f
-pip install pyyaml && python tests/cluster.py --saves data/saves   # the cluster tests, about 25 minutes
+pip install pyyaml && python tests/cluster.py --saves data/saves   # the cluster tests, about 40 minutes
 ```
 
 To make your own training loop safe to stop:
@@ -81,6 +93,7 @@ python sim/replay.py --data data        # unzip HeliosData's data.zip here first
 | `deploy/monitoring` | Prometheus and a Grafana dashboard for the test cluster |
 | `tests` | Unit tests, the kill test and the cluster tests |
 | `sim` | The replay of SenseTime's record |
+| `page` | A step-through demo that replays the recorded runs. `python page/build.py` makes it |
 | `results` | The numbers above, as the tests wrote them |
 
 ## Limits

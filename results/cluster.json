@@ -1,0 +1,107 @@
+{
+  "unsafe jobs": [
+    {
+      "refused": {
+        "no saves folder": true,
+        "stop time too long": true,
+        "slow to notice a lost machine": true
+      },
+      "safe_job_accepted": true
+    }
+  ],
+  "owner takes cards back": [
+    {
+      "asked_at": 1798654280.47,
+      "owner_waited_s": 2.7,
+      "jobs_stopped": 2,
+      "steps_redone": 0,
+      "all_models_right": true
+    },
+    {
+      "asked_at": 1798654444.48,
+      "owner_waited_s": 2.6,
+      "jobs_stopped": 2,
+      "steps_redone": 0,
+      "all_models_right": true
+    },
+    {
+      "asked_at": 1798654609.36,
+      "owner_waited_s": 2.6,
+      "jobs_stopped": 2,
+      "steps_redone": 0,
+      "all_models_right": true
+    },
+    {
+      "asked_at": 1798654775.0,
+      "owner_waited_s": 2.7,
+      "jobs_stopped": 2,
+      "steps_redone": 0,
+      "all_models_right": true
+    },
+    {
+      "asked_at": 1798654938.6,
+      "owner_waited_s": 2.6,
+      "jobs_stopped": 2,
+      "steps_redone": 0,
+      "all_models_right": true
+    },
+    {
+      "asked_at": 1798655103.96,
+      "owner_waited_s": 2.7,
+      "jobs_stopped": 2,
+      "steps_redone": 0,
+      "all_models_right": true
+    }
+  ],
+  "controller killed during a handover": [
+    {
+      "asked_at": 1798655267.81,
+      "owner_waited_s": 2.8,
+      "jobs_stopped": 2,
+      "steps_redone": 0,
+      "all_models_right": true
+    },
+    {
+      "asked_at": 1798655430.85,
+      "owner_waited_s": 2.7,
+      "jobs_stopped": 2,
+      "steps_redone": 0,
+      "all_models_right": true
+    },
+    {
+      "asked_at": 1798655595.51,
+      "owner_waited_s": 2.7,
+      "jobs_stopped": 2,
+      "steps_redone": 0,
+      "all_models_right": true
+    }
+  ],
+  "no time to finish saving": [
+    {
+      "asked_at": 1798655762.11,
+      "owner_waited_s": 2.7,
+      "jobs_stopped": 2,
+      "steps_redone": 317,
+      "all_models_right": true
+    },
+    {
+      "asked_at": 1798655937.36,
+      "owner_waited_s": 2.6,
+      "jobs_stopped": 2,
+      "steps_redone": 335,
+      "all_models_right": true
+    }
+  ],
+  "machine drops off the network": [
+    {
+      "running_again_after_s": 62.6,
+      "old_copy_stopped_itself_after_s": 69.6,
+      "model_right": true
+    },
+    {
+      "running_again_after_s": 60.4,
+      "old_copy_stopped_itself_after_s": 69.3,
+      "model_right": true
+    }
+  ]
+}
