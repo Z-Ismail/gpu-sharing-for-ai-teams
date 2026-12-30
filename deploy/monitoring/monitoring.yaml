@@ -10,6 +10,7 @@ data:
       scrape_interval: 2s
     scrape_configs:
     - job_name: gpushare
+      honor_labels: true # keep our own "job" label, which names the training job
       kubernetes_sd_configs:
       - namespaces:
           names:
