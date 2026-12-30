@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>GPU sharing for AI teams</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111312);--ink:light-dark(#141615,#f2f3f0);--dim:light-dark(#5a605d,#a4aaa6);--line:light-dark(#d9dcd8,#333836);--fraud:#ff5c39;--search:#2f5bea;--case:light-dark(#1d2120,#2a2f2d);--slot:light-dark(#343a38,#171a19);--soft:light-dark(#f1f2ee,#1b1f1d);--bad:light-dark(#141615,#f2f3f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+h1,h2{line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:19em}h2{font-size:clamp(26px,3.2vw,38px);max-width:20em}
+p{max-width:64ch;margin:.7em 0 0}.dim{color:var(--dim)}small,.small{font-size:14px}
+.top{padding-bottom:20px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 18px}
+button{font:inherit;font-weight:700;color:inherit;background:none;border:2px solid var(--ink);border-radius:8px;min-height:44px;padding:6px 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--search);outline-offset:2px}
+.racks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,20px)}
+.rack{background:var(--case);border-radius:10px;padding:clamp(6px,1.1vw,14px);color:#fff;transition:opacity .3s}
+.rack header{display:flex;justify-content:space-between;gap:6px;font-size:14px;font-weight:700;padding:0 2px 8px;min-height:30px}
+.rack.cut{outline:3px dashed var(--fraud);outline-offset:4px}
+.cards{display:grid;gap:clamp(4px,.7vw,8px)}
+.half{display:grid;grid-template-rows:repeat(4,clamp(26px,4vw,42px));gap:clamp(3px,.5vw,6px);position:relative}
+.card{border-radius:5px;background:var(--slot);display:flex;align-items:center;gap:5%;padding:0 5%;transition:background .35s}
+.card i{height:62%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#0000 0 20deg,#0005 20deg 45deg);box-shadow:inset 0 0 0 2px #0004,inset 0 0 0 100px #fff1}
+.on .card i{animation:s 1.1s linear infinite}@keyframes s{to{rotate:360deg}}
+.fraud .card{background:var(--fraud)}.search .card{background:var(--search)}
+.saving .card{background:#fff}.saving .card i{animation:none}
+.tag{position:absolute;right:6px;top:50%;translate:0 -50%;background:#000c;color:#fff;border-radius:6px;padding:6px 9px;font-size:14px;line-height:1.25;font-weight:700;text-align:right}
+.tag span{display:block;font-weight:400;font-variant-numeric:tabular-nums}
+.stopped .card i{animation-play-state:paused!important}
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:18px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+#clock{font-weight:700;font-variant-numeric:tabular-nums;min-width:4.6em;text-align:right}
+#say{font-size:clamp(20px,2.3vw,26px);font-weight:700;line-height:1.25;min-height:3.3em;margin-top:14px;max-width:44ch}
+#say span{display:block;font-size:16px;font-weight:400;color:var(--dim);margin-top:4px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px);margin-top:28px}
+.dots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:330px;margin-top:14px}
+.dots b{aspect-ratio:1.5;border-radius:5px;background:var(--search);display:grid;place-items:center;color:#fff}
+.dots b.x{background:none;border:2px solid var(--ink);color:var(--ink)}
+.big{font-size:clamp(34px,4.6vw,54px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.fill{background:var(--soft)}
+.row{display:grid;grid-template-columns:11em minmax(0,1fr);gap:4px 16px;align-items:center;margin-top:12px}
+.row div{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}
+.row i{height:30px;background:var(--ink);border-radius:3px;min-width:3px}.row.me i{background:var(--search)}
+h3{font-size:20px;margin:0;line-height:1.25}
+ol{padding:0;margin:26px 0 0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:22px;counter-reset:n}
+ol li{border-top:3px solid var(--ink);padding-top:12px}ol p,ul{font-size:16px}
+ul{padding-left:1.1em;max-width:75ch}li+li{margin-top:.45em}ol li+li{margin-top:0}
+@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}.tag{right:50%;translate:50% -50%;padding:4px 6px;font-size:13px;text-align:center}.card{justify-content:space-around}.card i:nth-child(n+3){display:none}.row{grid-template-columns:minmax(0,1fr)}.rack header{flex-direction:column;gap:0;font-size:13px}.half{grid-template-rows:repeat(4,30px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<section class="band top"><div class="in">
+<h1>Borrowed graphics cards go back in seconds, and no work is lost</h1>
+<p>Idle graphics cards (GPUs) are lent to other teams. When the owner wants them back, the borrowing job saves, the save is checked, and the job carries on later. Built with Kubernetes, Kueue and PyTorch.</p>
+<div class="tabs" id="tabs"></div>
+<div class="racks" id="racks"></div>
+<div class="bar"><button id="play">Pause</button><input id="at" type="range" min="0" step="0.05" aria-label="Time in the recording"><span id="clock"></span></div>
+<div id="say" aria-live="off"></div>
+<p class="small dim">Recorded from a real test cluster on 30 December 2026. The training is real PyTorch with a very small model. The graphics cards are simulated. Which of a machine’s cards a job sits on is drawn for illustration.</p>
+</div></section>
+
+<section class="band fill"><div class="in">
+<h2>Killed 300 times, and every model still came out right</h2>
+<p>25 training jobs were interrupted again and again: mid-save, without warning, and by freezing one copy while a second started. “Right” means exactly the same model as a job nobody touched.</p>
+<div class="cols">
+<div><div class="big" id="k1"></div><h3>with checked saves</h3><div class="dots" id="d1"></div><p class="small dim">Killed 300 times in all.</p></div>
+<div><div class="big" id="k2"></div><h3>with one save file, overwritten each time</h3><div class="dots" id="d2"></div><p class="small dim" id="k2n"></p></div>
+</div></div></section>
+
+<section class="band"><div class="in">
+<h2>Lending cuts the wait from 29 minutes to about 1</h2>
+<p>417,314 real jobs from four of SenseTime’s clusters, replayed on 6,272 simulated cards with each way of sharing.</p>
+<div class="cols">
+<div><h3>Average wait to start</h3><div id="w"></div></div>
+<div><h3>Work redone after being stopped</h3><div id="r"></div></div>
+</div>
+<p class="small dim">Lending is what cuts the wait. Saving first is what stops borrowers paying for it. The lost hours are about 0.03% of all the work even with plain lending, because the replay assumes jobs save every hour and that those saves are good. It also assumes 1 in 20 last-minute saves runs out of time.</p>
+</div></section>
+
+<section class="band fill"><div class="in">
+<h2>How a card changes hands</h2>
+<ol>
+<li><h3>The owner asks</h3><p>Kueue, the queue, sees the team is owed cards and picks a borrower. The controller has marked which one has least to lose.</p></li>
+<li><h3>The borrower saves</h3><p>It finishes its current step and writes a new file. The last good save is never overwritten.</p></li>
+<li><h3>The save is checked</h3><p>The file is read back and compared. Only then does it count. If time runs out, the previous save stands.</p></li>
+<li><h3>The cards move</h3><p>The owner’s job starts as soon as the borrower has left. The wait has a limit, 60 seconds by default.</p></li>
+<li><h3>The borrower carries on</h3><p>Each restart gets a higher number. A copy left running on a lost machine has a lower one, so its saves are ignored.</p></li>
+</ol></div></section>
+
+<section class="band"><div class="in">
+<h2>What it doesn’t do</h2>
+<ul>
+<li>It hasn’t run on real graphics cards, where getting exactly the same model back may need extra settings.</li>
+<li>Each job has to fit on one machine. Jobs spread over several aren’t supported.</li>
+<li>Very large models may not save in 60 seconds. They’d go back to their last regular save.</li>
+<li>Borrowing is first come, first served, so one team could take everything that’s idle.</li>
+<li>The replay ignores which machine a card is in, and how jobs save is assumed.</li>
+</ul>
+<p class="small dim">Job records: <a style="color:inherit" href="https://github.com/S-Lab-System-Group/HeliosData">SenseTime Helios</a>, CC BY 4.0. Hu et al., SC ’21.</p>
+</div></section>
+<script>{
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),LEFT="2px";
+let rec,t=0,on=!matchMedia('(prefers-reduced-motion:reduce)').matches,last=0;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+$('tabs').innerHTML=D.recordings.map((r,i)=>`<button data-i="${i}">${r.title}</button>`).join('');
+$('racks').innerHTML=[1,2,3].map(m=>`<div class="rack" id="m${m}"><header><span>Machine ${m}</span><span class="note"></span></header><div class="cards">${[0,1].map(h=>`<div class="half" id="h${m}${h}">${'<div class="card"><i></i><i></i><i></i></div>'.repeat(4)}<div class="tag" hidden></div></div>`).join('')}</div></div>`).join('');
+const step=(c,x)=>{let v=c.steps[0]?.[1];for(const[a,s]of c.steps){if(a>x)break;v=s}return v};
+function pick(i){rec=D.recordings[i];t=0;$('at').max=rec.end;[...$('tabs').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));draw()}
+function draw(){
+ for(const m of[1,2,3]){const cut=rec.cut&&rec.cut.machine===m&&t>=rec.cut.t;$('m'+m).classList.toggle('cut',!!cut);$('m'+m).querySelector('.note').textContent=cut?'No contact':'';
+  for(const h of[0,1]){const el=$('h'+m+h),c=rec.copies.find(c=>c.machine===m&&c.half===h&&t>=c.start&&t<c.end),tag=el.lastElementChild;
+   let k='half';if(c){k+=' '+c.team;const a=c.marks.find(x=>x.event==='asked_to_stop');k+=a&&t>=a.t-.25?' saving':' on'}
+   if(el.className!==k)el.className=k;tag.hidden=!c;
+   if(c){const w=c.name+'|'+(c.steps.length?`step ${step(c,t).toLocaleString('en-GB')}`:'owner’s job');if(tag.dataset.w!==w){tag.dataset.w=w;tag.textContent=c.name;const s=document.createElement('span');s.textContent=w.split('|')[1];tag.append(s)}}}}
+ const s=rec.story.filter(x=>x.t<=t).at(-1)||rec.story[0];if($('say').dataset.k!==rec.title+s.t){$('say').dataset.k=rec.title+s.t;$('say').textContent=s.say;const d=document.createElement('span');d.textContent=s.more||'';$('say').append(d)}
+ $('at').value=t;$('clock').textContent=`${Math.floor(t)} s`;$('play').textContent=on?'Pause':t>=rec.end?'Play again':'Play'}
+function tick(n){const dt=Math.min(n-last,100)/1000;last=n;if(on){const near=rec.story.some(x=>x.slow&&t>=x.t-.2&&t<x.t+1.2);t=Math.min(t+dt*(near?.35:rec.speed),rec.end);if(t>=rec.end)on=false;draw()}requestAnimationFrame(tick)}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){on=true;pick(+b.dataset.i)}};
+$('play').onclick=()=>{if(t>=rec.end)t=0;on=!on;draw()};
+$('at').oninput=e=>{t=+e.target.value;on=false;draw()};
+const dots=(n,bad)=>Array.from({length:n},(_,i)=>i<n-bad?'<b>✓</b>':'<b class="x">✕</b>').join('');
+$('k1').textContent=`${D.kills.safe.right} of ${D.kills.safe.jobs} right`;$('d1').innerHTML=dots(D.kills.safe.jobs,D.kills.safe.jobs-D.kills.safe.right);
+$('k2').textContent=`${D.kills.plain.right} of ${D.kills.plain.jobs} right`;$('d2').innerHTML=dots(D.kills.plain.jobs,D.kills.plain.jobs-D.kills.plain.right);
+$('k2n').textContent=`Killed ${D.kills.plain.kills} times. The other ${D.kills.plain.jobs-D.kills.plain.right} could never start again, because their only save was broken.`;
+const bars=(rows)=>{const m=Math.max(...rows.map(r=>r[1]));return rows.map(([n,v,l,me])=>`<div class="row${me?' me':''}"><span>${n}</span><div><i style="width:${v/m*62}%"></i>${l}</div></div>`).join('')};
+$('w').innerHTML=bars(D.wait);$('r').innerHTML=bars(D.redone);
+if(new URLSearchParams(location.search).has('still'))on=false;
+pick(0);requestAnimationFrame(tick);
+}</script></body></html>
