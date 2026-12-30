@@ -40,6 +40,7 @@ HANDOVER = Histogram(
     "From the owner's job arriving to its cards being free",
     buckets=[5, 10, 20, 30, 45, 60, 90, 120, 300, 600, 1800],
 )
+IN_USE = Gauge("gpushare_gpus_in_use", "GPUs handed out, by Kueue queue", ["queue"])
 LOOP = Gauge("gpushare_last_loop_timestamp_seconds", "When the controller last finished a round")
 
 
@@ -95,10 +96,12 @@ class Controller:
         self.core = client.CoreV1Api()
         self.checked = CheckedSaves()
         self.nudged: set[str] = set()
+        self.queues: set[str] = set()
         self.waiting: dict[str, float] = {}
 
     def round(self) -> None:
         workloads = self.crd.list_cluster_custom_object(GROUP, VERSION, "workloads")["items"]
+        self.count_gpus(workloads)
         folders = self.save_folders()
         alive = set()
         for w in workloads:
@@ -120,6 +123,16 @@ class Controller:
         for gone in self.nudged - alive:
             self.forget(gone)
         LOOP.set_to_current_time()
+
+    def count_gpus(self, workloads: list[dict]) -> None:
+        used = dict.fromkeys(self.queues, 0)
+        for w in workloads:
+            if is_true(w, "Admitted") and not is_true(w, "Finished"):
+                queue = w["status"]["admission"]["clusterQueue"]
+                used[queue] = used.get(queue, 0) + gpus(w, self.resource)
+        self.queues = set(used)
+        for queue, n in used.items():
+            IN_USE.labels(queue).set(n)
 
     def save_folders(self) -> dict[tuple[str, str], Path]:
         """Only jobs that opted in. A folder outside the shared one is refused."""

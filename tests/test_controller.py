@@ -81,3 +81,15 @@ def test_folders_outside_the_shared_one_are_refused(ctl):
     jobs = [job("ok", "team/x"), job("up", "../etc"), job("abs", "/etc"), job("none", "")]
     ctl.batch.list_job_for_all_namespaces = lambda **k: NS(items=jobs)
     assert ctl.save_folders() == {("a", "ok"): Path(ctl.root / "team/x").resolve()}
+
+
+def test_counts_gpus_and_drops_back_to_zero(ctl):
+    w = workload([("Admitted", True, time.time())])
+    w["status"]["admission"] = {
+        "clusterQueue": "borrow",
+        "podSetAssignments": [{"resourceUsage": {"gpu": "8"}}],
+    }
+    ctl.count_gpus([w])
+    assert c.IN_USE.labels("borrow")._value.get() == 8
+    ctl.count_gpus([])
+    assert c.IN_USE.labels("borrow")._value.get() == 0

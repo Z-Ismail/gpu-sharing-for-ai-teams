@@ -1,0 +1,377 @@
+# Prometheus and Grafana in one pod, for looking at a test cluster. Not a production set-up.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: monitoring
+  namespace: gpushare
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 2s
+    scrape_configs:
+    - job_name: gpushare
+      kubernetes_sd_configs:
+      - namespaces:
+          names:
+          - gpushare
+        role: pod
+      relabel_configs:
+      - action: keep
+        regex: gpushare-controller
+        source_labels:
+        - __meta_kubernetes_pod_label_app
+  datasource.yml: |
+    apiVersion: 1
+    datasources:
+    - isDefault: true
+      name: Prometheus
+      type: prometheus
+      uid: prom
+      url: http://localhost:9090
+  dashboards.yml: |
+    apiVersion: 1
+    providers:
+    - name: gpushare
+      options:
+        path: /dashboards
+  gpushare.json: |-
+    {
+     "uid": "gpushare",
+     "title": "GPU sharing",
+     "schemaVersion": 41,
+     "refresh": "5s",
+     "time": {
+      "from": "now-15m",
+      "to": "now"
+     },
+     "panels": [
+      {
+       "id": 1,
+       "title": "GPUs in use",
+       "description": "",
+       "type": "stat",
+       "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+       },
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+       },
+       "fieldConfig": {
+        "defaults": {
+         "unit": "short",
+         "min": 0,
+         "custom": {}
+        },
+        "overrides": []
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "expr": "sum(gpushare_gpus_in_use)",
+         "legendFormat": ""
+        }
+       ]
+      },
+      {
+       "id": 2,
+       "title": "On loan",
+       "description": "",
+       "type": "stat",
+       "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+       },
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+       },
+       "fieldConfig": {
+        "defaults": {
+         "unit": "short",
+         "min": 0,
+         "custom": {}
+        },
+        "overrides": []
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "expr": "sum(gpushare_gpus_in_use{queue=\"borrow\"})",
+         "legendFormat": ""
+        }
+       ]
+      },
+      {
+       "id": 3,
+       "title": "Average time to hand cards back",
+       "description": "",
+       "type": "stat",
+       "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+       },
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+       },
+       "fieldConfig": {
+        "defaults": {
+         "unit": "s",
+         "min": 0,
+         "custom": {}
+        },
+        "overrides": []
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "expr": "sum(gpushare_handover_seconds_sum)/sum(gpushare_handover_seconds_count)",
+         "legendFormat": ""
+        }
+       ]
+      },
+      {
+       "id": 4,
+       "title": "GPU time that had to be redone",
+       "description": "",
+       "type": "stat",
+       "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+       },
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+       },
+       "fieldConfig": {
+        "defaults": {
+         "unit": "s",
+         "min": 0,
+         "custom": {}
+        },
+        "overrides": []
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "expr": "sum(gpushare_lost_gpu_seconds_total) or vector(0)",
+         "legendFormat": ""
+        }
+       ]
+      },
+      {
+       "id": 5,
+       "title": "Cards in use, by queue",
+       "description": "",
+       "type": "timeseries",
+       "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 9
+       },
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+       },
+       "fieldConfig": {
+        "defaults": {
+         "unit": "short",
+         "min": 0,
+         "custom": {
+          "fillOpacity": 25,
+          "lineWidth": 2,
+          "showPoints": "never",
+          "stacking": {
+           "mode": "normal"
+          },
+          "lineInterpolation": "stepAfter"
+         }
+        },
+        "overrides": []
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "expr": "gpushare_gpus_in_use",
+         "legendFormat": "{{queue}}"
+        }
+       ]
+      },
+      {
+       "id": 6,
+       "title": "Time since each job's last good save",
+       "description": "",
+       "type": "timeseries",
+       "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 16,
+        "h": 9
+       },
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+       },
+       "fieldConfig": {
+        "defaults": {
+         "unit": "s",
+         "min": 0,
+         "custom": {
+          "fillOpacity": 25,
+          "lineWidth": 2,
+          "showPoints": "never"
+         }
+        },
+        "overrides": []
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "expr": "gpushare_unsaved_seconds",
+         "legendFormat": "{{job}}"
+        }
+       ]
+      },
+      {
+       "id": 7,
+       "title": "Jobs stopped, by whether they saved first",
+       "description": "",
+       "type": "timeseries",
+       "gridPos": {
+        "x": 16,
+        "y": 13,
+        "w": 8,
+        "h": 9
+       },
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+       },
+       "fieldConfig": {
+        "defaults": {
+         "unit": "short",
+         "min": 0,
+         "custom": {
+          "fillOpacity": 25,
+          "lineWidth": 2,
+          "showPoints": "never"
+         }
+        },
+        "overrides": []
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "expr": "sum by (saved) (gpushare_interruptions_total)",
+         "legendFormat": "saved: {{saved}}"
+        }
+       ]
+      }
+     ]
+    }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: monitoring
+  namespace: gpushare
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: monitoring
+  namespace: gpushare
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - pods
+  verbs:
+  - get
+  - list
+  - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: monitoring
+  namespace: gpushare
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: monitoring
+subjects:
+- kind: ServiceAccount
+  name: monitoring
+  namespace: gpushare
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: monitoring
+  namespace: gpushare
+spec:
+  selector:
+    matchLabels:
+      app: monitoring
+  template:
+    metadata:
+      labels:
+        app: monitoring
+    spec:
+      serviceAccountName: monitoring
+      containers:
+      - name: prometheus
+        image: prom/prometheus:v3.7.3
+        args:
+        - --config.file=/config/prometheus.yml
+        - --storage.tsdb.path=/data
+        volumeMounts:
+        - name: config
+          mountPath: /config
+        - name: data
+          mountPath: /data
+      - name: grafana
+        image: grafana/grafana:12.3.0
+        ports:
+        - containerPort: 3000
+        env:
+        - name: GF_AUTH_ANONYMOUS_ENABLED
+          value: 'true'
+        - name: GF_AUTH_ANONYMOUS_ORG_ROLE
+          value: Viewer
+        - name: GF_AUTH_DISABLE_LOGIN_FORM
+          value: 'true'
+        - name: GF_ANALYTICS_REPORTING_ENABLED
+          value: 'false'
+        - name: GF_ANALYTICS_CHECK_FOR_UPDATES
+          value: 'false'
+        - name: GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH
+          value: /dashboards/gpushare.json
+        volumeMounts:
+        - name: config
+          mountPath: /etc/grafana/provisioning/datasources/datasource.yml
+          subPath: datasource.yml
+        - name: config
+          mountPath: /etc/grafana/provisioning/dashboards/dashboards.yml
+          subPath: dashboards.yml
+        - name: config
+          mountPath: /dashboards/gpushare.json
+          subPath: gpushare.json
+      volumes:
+      - name: config
+        configMap:
+          name: monitoring
+      - name: data
+        emptyDir: {}

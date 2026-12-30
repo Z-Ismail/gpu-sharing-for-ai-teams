@@ -118,9 +118,9 @@ def owner_ready(name, team, pods):
     return max(ready) if len(ready) >= pods else None
 
 
-def take_back(w, prefix, right, during=lambda: None):
+def take_back(w, prefix, right, during=lambda: None, **env):
     names = [f"{prefix}-{i}" for i in range(6)]
-    submit(*[borrower(n, ["fraud", "search"][i % 2]) for i, n in enumerate(names)])
+    submit(*[borrower(n, ["fraud", "search"][i % 2], **env) for i, n in enumerate(names)])
     w.all_started(names)
     time.sleep(12)
     submit(owner(f"{prefix}-owner", "fraud", 2))
@@ -129,6 +129,8 @@ def take_back(w, prefix, right, during=lambda: None):
     ready = w.until(lambda: owner_ready(f"{prefix}-owner", "fraud", 2), "the owner to start")
     ok = w.finish(names, right)
     stopped = [n for n in names if len([e for e in w.events(n) if e["event"] == "start"]) > 1]
+    kubectl("delete", "jobs", "--all", "-n", "fraud", "--wait=false")
+    kubectl("delete", "jobs", "--all", "-n", "search", "--wait=false")
     return {
         "owner_waited_s": round(ready - asked, 1),
         "jobs_stopped": len(stopped),
@@ -137,22 +139,22 @@ def take_back(w, prefix, right, during=lambda: None):
     }
 
 
-def lose_a_machine(w, right):
-    submit(borrower("lost-0", "search", STEPS=5000))
-    w.all_started(["lost-0"])
+def lose_a_machine(w, right, name="lost-0"):
+    submit(borrower(name, "search", STEPS=5000))
+    w.all_started([name])
     time.sleep(10)
-    node = get("pods", "-n", "search", "-l", "job-name=lost-0")[0]["spec"]["nodeName"]
+    node = get("pods", "-n", "search", "-l", f"job-name={name}")[0]["spec"]["nodeName"]
     subprocess.run(["docker", "exec", node, "systemctl", "stop", "kubelet"], check=True)
     cut = time.time()
     try:
         again = w.until(
-            lambda: [e for e in w.events("lost-0") if e["event"] == "start"][1:], "a restart", 420
+            lambda: [e for e in w.events(name) if e["event"] == "start"][1:], "a restart", 420
         )[0]
-        w.until(lambda: w.last("lost-0", "superseded"), "the old copy to stop itself", 90)
-        ok = w.finish(["lost-0"], right)
+        w.until(lambda: w.last(name, "superseded"), "the old copy to stop itself", 90)
+        ok = w.finish([name], right)
     finally:
         subprocess.run(["docker", "exec", node, "systemctl", "start", "kubelet"], check=True)
-    late = w.last("lost-0", "superseded")
+    late = w.last(name, "superseded")
     return {
         "running_again_after_s": round(again["t"] - cut, 1),
         "old_copy_stopped_itself_after_s": round(late["t"] - cut, 1),
@@ -186,7 +188,7 @@ def kill_controller():
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--saves", required=True)
-    a.add_argument("--only", default="refuse,back,controller,machine")
+    a.add_argument("--only", default="refuse,back,controller,slow,machine")
     a.add_argument("--out")
     a = a.parse_args()
     w, only, result = Watch(a.saves), a.only.split(","), {}
@@ -194,19 +196,32 @@ def main():
                                                               STEPS=5000))  # fmt: skip
     w.until(lambda: w.last("ref-3000", "done") and w.last("ref-5000", "done"), "references", 300)
     right = {n: w.last(f"ref-{n}", "done")["model"] for n in (3000, 5000)}
+    model = right[3000]
     tests = {
-        "refuse": ("unsafe jobs", refuse_unsafe),
-        "back": ("owner takes cards back", lambda: take_back(w, "back", right[3000])),
+        "refuse": ("unsafe jobs", 1, lambda i: refuse_unsafe()),
+        "back": ("owner takes cards back", 6, lambda i: take_back(w, f"back{i}", model)),
         "controller": (
             "controller killed during a handover",
-            lambda: take_back(w, "ctl", right[3000], kill_controller),
+            3,
+            lambda i: take_back(w, f"ctl{i}", model, kill_controller),
         ),
-        "machine": ("machine drops off the network", lambda: lose_a_machine(w, right[5000])),
+        "slow": (
+            "no time to finish saving",
+            2,
+            lambda i: take_back(w, f"slow{i}", model, STOP_LIMIT=0, SAVE_EVERY=8),
+        ),
+        "machine": (
+            "machine drops off the network",
+            2,
+            lambda i: lose_a_machine(w, right[5000], f"lost{i}"),
+        ),
     }
     for key in only:
-        name, test = tests[key]
-        result[name] = test()
-        print(name, json.dumps(result[name]), flush=True)
+        name, times, test = tests[key]
+        result[name] = []
+        for i in range(times):
+            result[name].append(test(i))
+            print(name, json.dumps(result[name][-1]), flush=True)
     if a.out:
         Path(a.out).parent.mkdir(exist_ok=True)
         Path(a.out).write_text(json.dumps(result, indent=2) + "\n")

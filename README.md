@@ -1,0 +1,98 @@
+# GPU Sharing for AI Teams
+
+Teams lend out graphics cards (GPUs) they aren't using, and get them back in seconds without anyone losing training work.
+
+**The problem.** The fraud team has 12 GPUs and isn't using them this week. The search team could borrow them for a three-day training job. But when the fraud team wants them back, the search job is stopped and goes back to its last save, or finds that save broken. After that happens twice nobody wants to borrow, and expensive GPUs sit idle.
+
+**What this does.** It asks the borrowing job to save, reads the save back to check it, and only then hands over the GPUs. The job carries on later, and ends with exactly the model it would have had if nothing had happened.
+
+It's built on Kubernetes and [Kueue](https://kueue.sigs.k8s.io), which already handles queues and borrowing. This adds the part Kueue can't see: whether the work was safely saved.
+
+## Results
+
+### Breaking it on purpose
+
+25 real PyTorch jobs were killed over and over: politely, instantly, in the middle of a save, and by freezing one copy while a second started. The same was done to the usual way of saving, one file overwritten each time.
+
+| | This project | Usual way |
+| --- | --- | --- |
+| Times killed | 300 | 76 |
+| Jobs that finished with exactly the right model | **25 of 25** | 7 of 25 |
+| Jobs that could never start again | 0 | 18 |
+
+The usual way was killed fewer times because most of its jobs broke early on. The test is deliberately harsh: jobs save more than once a second, so kills often land in the middle of a save.
+
+### On a real cluster
+
+CLUSTER_TABLE
+
+### Replaying 417,314 real jobs
+
+[SenseTime's public record](https://github.com/S-Lab-System-Group/HeliosData) lists every GPU job on four of its clusters in 2020, 6,272 GPUs in all. The replay runs those jobs again with each way of sharing.
+
+| | Fixed shares | Lending | Lending with this project |
+| --- | --- | --- | --- |
+| Average wait to start | 29 min | 1 min | 1 min |
+| Average time to finish | 2 h 15 min | 1 h 47 min | 1 h 47 min |
+| Work that had to be redone | none | 1,652 GPU hours | **67 GPU hours** |
+
+- **Lending is what cuts the waiting. This project is what makes lending safe.** Most of the saving comes from saving before stopping. Choosing the job with least to lose helps much less: it takes 83 hours down to 67.
+- **The lost hours are small next to the total.** Even with plain lending they're about 0.03% of all the work, because jobs are assumed to save every hour and every save is assumed to be good. The breaking test above shows what happens when it isn't.
+- **It depends on saves finishing in time.** If every last-minute save failed, the replay loses 1,081 GPU hours, against 1,652 for plain lending.
+
+## Try it
+
+You need Docker, [kind](https://kind.sigs.k8s.io), kubectl and Helm. No GPUs: the cluster pretends to have 24.
+
+```bash
+scripts/cluster.sh                                    # 3 machines, Kueue and this project
+kubectl apply -f examples/borrow.yaml                 # a job on borrowed GPUs
+kubectl -n gpushare logs deploy/gpushare-controller -f
+pip install pyyaml && python tests/cluster.py --saves data/saves   # the cluster tests, about 25 minutes
+```
+
+To make your own training loop safe to stop:
+
+```python
+from gpushare.training import SafeTraining
+
+run = SafeTraining("/saves/my-job", model, optimizer, save_every_s=600, stop_limit_s=25)
+for step in run.steps(total=10_000):
+    train_one_step(step)
+```
+
+The other tests:
+
+```bash
+pip install -e ".[train,controller,dev]"
+pytest
+python tests/chaos.py --kills 300
+python sim/replay.py --data data        # unzip HeliosData's data.zip here first
+```
+
+## How it works
+
+[docs/design.md](docs/design.md) explains each decision, what else was considered and what it costs.
+
+| Folder | What's in it |
+| --- | --- |
+| `src/gpushare` | Safe saves, the training loop helper, the controller and the fairness rules |
+| `deploy/chart` | Helm chart: team queues, the controller, and rules that refuse unsafe jobs |
+| `deploy/monitoring` | Prometheus and a Grafana dashboard for the test cluster |
+| `tests` | Unit tests, the kill test and the cluster tests |
+| `sim` | The replay of SenseTime's record |
+| `results` | The numbers above, as the tests wrote them |
+
+## Limits
+
+- **The GPUs are simulated.** The training is real PyTorch, but it runs on ordinary processors with a very small model. Getting exactly the same model back may need extra settings on real GPUs.
+- **One machine per job.** A job spread over several machines has to save on all of them together, and that isn't built.
+- **Shared file storage only**, such as NFS. Object storage such as S3 isn't supported.
+- **Very large models may not save in 60 seconds.** They fall back to their last regular save unless the limit is raised, and then owners wait longer.
+- **Borrowers are first come, first served.** Nothing stops one team borrowing everything that's idle.
+- **It relies on an early Kueue feature**, priority boost, which is off by default and could change.
+- **The replay ignores which machine a GPU is in**, so real waits would be somewhat longer. How jobs save is assumed, because the record doesn't say.
+
+## Data
+
+SenseTime Helios traces, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): Hu et al., *Characterization and Prediction of Deep Learning Workloads in Large-Scale GPU Datacenters*, SC '21. The data isn't included here. `results/replay.json` is derived from it.
