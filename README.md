@@ -16,11 +16,11 @@ It's built on Kubernetes and [Kueue](https://kueue.sigs.k8s.io), which already h
 
 | | This project | Usual way |
 | --- | --- | --- |
-| Times killed | 300 | 76 |
-| Jobs that finished with exactly the right model | **25 of 25** | 7 of 25 |
-| Jobs that could never start again | 0 | 18 |
+| Times killed | 300 | 71 |
+| Jobs that finished with exactly the right model | **25 of 25** | 6 of 25 |
+| Jobs that could never start again | 0 | 19 |
 
-The usual way was killed fewer times because most of its jobs broke early on. The test is deliberately harsh: jobs save more than once a second, so kills often land in the middle of a save.
+The whole test was run three times. All 25 jobs came out right every time, and these are the figures from the last run. The usual way was killed fewer times because most of its jobs broke early on. The test is deliberately harsh: jobs save more than once a second, so kills often land in the middle of a save.
 
 ### On a real cluster
 

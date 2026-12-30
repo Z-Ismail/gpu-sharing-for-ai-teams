@@ -197,7 +197,8 @@ def main():
                 1,
                 f"With checked saves, {right(safe)} of {len(safe)} finish exactly right. "
                 f"The usual way, {right(plain)} of {len(plain)}.",
-                f"The other {stuck} can never start again, because their only save is broken.",
+                f"The other {stuck} can never start again: their only save is broken. It’s a harsh test, "
+                "with a save more than once a second.",
             ),
         ],
         "company": {"waiting": company["waiting"], "average": average},
