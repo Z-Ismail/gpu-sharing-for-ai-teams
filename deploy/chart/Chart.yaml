@@ -1,0 +1,5 @@
+apiVersion: v2
+name: gpushare
+description: Lend idle GPUs between teams and take them back without losing training work
+version: 0.1.0
+appVersion: 0.1.0

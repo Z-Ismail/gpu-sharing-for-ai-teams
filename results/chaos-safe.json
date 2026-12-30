@@ -1,0 +1,17 @@
+{
+  "jobs": 25,
+  "kills": 300,
+  "by_kind": {
+    "polite": 56,
+    "cut_off": 61,
+    "too_slow": 67,
+    "mid_save": 74,
+    "instant": 42
+  },
+  "saver": "safe",
+  "wrong_models": [],
+  "could_not_restart": [],
+  "restarts_that_went_backwards": 0,
+  "old_copies_that_stopped_themselves": 60,
+  "saves": 1246
+}

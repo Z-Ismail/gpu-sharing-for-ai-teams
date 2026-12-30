@@ -1,0 +1,38 @@
+# A training job on borrowed GPUs. It can be stopped at any time, and carries on later.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: search-model
+  namespace: search
+  labels:
+    kueue.x-k8s.io/queue-name: borrow
+    gpushare.dev/lend: "true"
+  annotations:
+    gpushare.dev/saves: search-model
+spec:
+  suspend: true
+  backoffLimit: 20
+  template:
+    spec:
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 30
+      tolerations:
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 10}
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 10}
+      containers:
+        - name: train
+          image: gpushare/trainer:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: JOB_NAME, value: search-model}
+            - {name: STEPS, value: "3000"}
+            - {name: PAUSE, value: "0.03"}
+            - {name: SAVE_EVERY, value: "20"}
+            - {name: STOP_LIMIT, value: "25"}
+          resources:
+            limits: {nvidia.com/gpu: 4}
+          volumeMounts:
+            - {name: saves, mountPath: /saves}
+      volumes:
+        - name: saves
+          hostPath: {path: /saves}

@@ -1,0 +1,68 @@
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ResourceFlavor
+metadata:
+  name: gpushare
+---
+# Borrowers wait here. It owns nothing, so everything it runs is on loan.
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ClusterQueue
+metadata:
+  name: borrow
+spec:
+  cohortName: gpushare
+  namespaceSelector: {}
+  preemption:
+    # Must stay Never. Otherwise the priority nudges make borrowers push each other out.
+    withinClusterQueue: Never
+    reclaimWithinCohort: Never
+  resourceGroups:
+    - coveredResources: [{{ .Values.gpuResource }}]
+      flavors:
+        - name: gpushare
+          resources:
+            - name: {{ .Values.gpuResource }}
+              nominalQuota: 0
+{{- range .Values.teams }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .name }}
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ClusterQueue
+metadata:
+  name: {{ .name }}
+spec:
+  cohortName: gpushare
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: {{ .name }}
+  preemption:
+    withinClusterQueue: Never
+    reclaimWithinCohort: Any
+  resourceGroups:
+    - coveredResources: [{{ $.Values.gpuResource }}]
+      flavors:
+        - name: gpushare
+          resources:
+            - name: {{ $.Values.gpuResource }}
+              nominalQuota: {{ .gpus }}
+              borrowingLimit: 0
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: LocalQueue
+metadata:
+  name: guaranteed
+  namespace: {{ .name }}
+spec:
+  clusterQueue: {{ .name }}
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: LocalQueue
+metadata:
+  name: borrow
+  namespace: {{ .name }}
+spec:
+  clusterQueue: borrow
+{{- end }}

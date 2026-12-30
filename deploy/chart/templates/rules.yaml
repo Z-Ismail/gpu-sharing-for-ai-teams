@@ -1,0 +1,42 @@
+# Refuses a borrowing job that couldn't be stopped safely, when it's submitted, with the reason.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: gpushare-borrowers
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [batch]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [jobs]
+  matchConditions:
+    - name: borrowing
+      expression: >-
+        has(object.metadata.labels) && 'kueue.x-k8s.io/queue-name' in object.metadata.labels
+        && object.metadata.labels['kueue.x-k8s.io/queue-name'] == 'borrow'
+  validations:
+    - expression: "'gpushare.dev/lend' in object.metadata.labels"
+      message: "add the label gpushare.dev/lend, so the controller watches this job"
+    - expression: >-
+        has(object.metadata.annotations) && 'gpushare.dev/saves' in object.metadata.annotations
+      message: "add the annotation gpushare.dev/saves with the folder this job saves to"
+    - expression: >-
+        object.spec.template.spec.?terminationGracePeriodSeconds.orValue(30)
+        <= {{ .Values.stopLimitSeconds }}
+      message: "terminationGracePeriodSeconds can be at most {{ .Values.stopLimitSeconds }}, the time owners are promised"
+    - expression: >-
+        ['node.kubernetes.io/unreachable', 'node.kubernetes.io/not-ready'].all(k,
+          object.spec.template.spec.?tolerations.orValue([]).exists(t,
+            has(t.key) && t.key == k && has(t.tolerationSeconds)
+            && t.tolerationSeconds <= {{ .Values.unreachableSeconds }}))
+      message: "tolerate unreachable and not-ready for at most {{ .Values.unreachableSeconds }} seconds, so a lost machine is noticed quickly"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: gpushare-borrowers
+spec:
+  policyName: gpushare-borrowers
+  validationActions: [Deny]

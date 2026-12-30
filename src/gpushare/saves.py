@@ -116,6 +116,7 @@ class SaveStore:
             run = max(self.runs(), default=0) + 1
             try:
                 self._folder(run).mkdir()
+                (self._folder(run) / "started").touch()  # its time says when this copy began
                 _sync_folder(self.root)
                 return run
             except FileExistsError:

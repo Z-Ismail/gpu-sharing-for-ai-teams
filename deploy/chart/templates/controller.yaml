@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gpushare-controller
+  namespace: {{ .Release.Namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: gpushare-controller
+rules:
+  - apiGroups: [kueue.x-k8s.io]
+    resources: [workloads]
+    verbs: [get, list, patch]
+  - apiGroups: [batch]
+    resources: [jobs]
+    verbs: [list]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gpushare-controller
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: gpushare-controller
+subjects:
+  - kind: ServiceAccount
+    name: gpushare-controller
+    namespace: {{ .Release.Namespace }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gpushare-controller
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  # Never two at once: they would fight over the same priorities.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: gpushare-controller}
+  template:
+    metadata:
+      labels: {app: gpushare-controller}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      serviceAccountName: gpushare-controller
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: controller
+          image: {{ .Values.controller.image }}
+          imagePullPolicy: {{ .Values.controller.imagePullPolicy }}
+          args:
+            - --gpu-resource={{ .Values.gpuResource }}
+            - --protect-up-to={{ .Values.fairness.protectUpToSeconds }}
+            - --per-interruption={{ .Values.fairness.perInterruptionSeconds }}
+          ports: [{name: metrics, containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /metrics, port: metrics}
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            # Read only: it checks saves, and can never change one.
+            - {name: saves, mountPath: /saves, readOnly: true}
+      volumes:
+        - name: saves
+          {{- if .Values.saves.claimName }}
+          persistentVolumeClaim: {claimName: {{ .Values.saves.claimName }}, readOnly: true}
+          {{- else }}
+          hostPath: {path: {{ required "set saves.claimName or saves.hostPath" .Values.saves.hostPath }}}
+          {{- end }}

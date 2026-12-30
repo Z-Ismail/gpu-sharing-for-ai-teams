@@ -1,0 +1,28 @@
+# Each team's guaranteed GPUs. When they're idle, any team can borrow them.
+teams:
+  - name: fraud
+    gpus: 8
+  - name: search
+    gpus: 8
+
+gpuResource: nvidia.com/gpu
+
+# The longest an owner waits for a borrower to save and leave.
+stopLimitSeconds: 60
+
+# How soon a job is restarted elsewhere once its machine can't be reached. Kubernetes waits 300 by
+# default. Short is safe here because a copy left running can't overwrite newer saves.
+unreachableSeconds: 10
+
+fairness:
+  protectUpToSeconds: 7200  # about twice how often jobs should save
+  perInterruptionSeconds: 300
+
+controller:
+  image: gpushare/controller:dev
+  imagePullPolicy: IfNotPresent
+
+# Storage every machine can reach. Set one of the two.
+saves:
+  claimName: ""
+  hostPath: ""

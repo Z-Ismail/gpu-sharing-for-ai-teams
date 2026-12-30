@@ -1,0 +1,672 @@
+{
+  "assumed": {
+    "save_every_s": 3600,
+    "save_takes_s": 60,
+    "save_fails": 0.05,
+    "stop_limit_s": 120,
+    "restart_s": 180,
+    "seed": 1
+  },
+  "clusters": {
+    "Earth": {
+      "about": {
+        "days": "2020-07-07 to 2020-08-26",
+        "gpus": 1120,
+        "teams": 18,
+        "jobs": 132816,
+        "left_out_bigger_than_the_teams_share": 8,
+        "real_average_wait_h": 0.08
+      },
+      "ways": {
+        "fixed": {
+          "gpus_doing_useful_work": 0.7438,
+          "average_wait_h": 0.08,
+          "wait_h_1_in_10_longer": 0.02,
+          "average_time_to_finish_h": 1.7,
+          "jobs_finished": 132558,
+          "interruptions": 0,
+          "gpu_hours_redone": 0,
+          "gpu_hours_saving_and_restarting": 0,
+          "owner_wait_s_1_in_20_longer": null
+        },
+        "lending": {
+          "gpus_doing_useful_work": 0.7444,
+          "average_wait_h": 0.0,
+          "wait_h_1_in_10_longer": 0.0,
+          "average_time_to_finish_h": 1.63,
+          "jobs_finished": 132564,
+          "interruptions": 8,
+          "gpu_hours_redone": 56,
+          "gpu_hours_saving_and_restarting": 15,
+          "owner_wait_s_1_in_20_longer": null
+        },
+        "lending, choice only": {
+          "gpus_doing_useful_work": 0.7444,
+          "average_wait_h": 0.0,
+          "wait_h_1_in_10_longer": 0.0,
+          "average_time_to_finish_h": 1.63,
+          "jobs_finished": 132564,
+          "interruptions": 8,
+          "gpu_hours_redone": 58,
+          "gpu_hours_saving_and_restarting": 14,
+          "owner_wait_s_1_in_20_longer": null
+        },
+        "lending, save only": {
+          "gpus_doing_useful_work": 0.7444,
+          "average_wait_h": 0.0,
+          "wait_h_1_in_10_longer": 0.0,
+          "average_time_to_finish_h": 1.63,
+          "jobs_finished": 132564,
+          "interruptions": 8,
+          "gpu_hours_redone": 0,
+          "gpu_hours_saving_and_restarting": 20,
+          "owner_wait_s_1_in_20_longer": null
+        },
+        "this": {
+          "gpus_doing_useful_work": 0.7444,
+          "average_wait_h": 0.0,
+          "wait_h_1_in_10_longer": 0.0,
+          "average_time_to_finish_h": 1.63,
+          "jobs_finished": 132564,
+          "interruptions": 9,
+          "gpu_hours_redone": 0,
+          "gpu_hours_saving_and_restarting": 20,
+          "owner_wait_s_1_in_20_longer": null
+        }
+      },
+      "other assumptions": {
+        "saves every 15 min": {
+          "lending": {
+            "gpus_doing_useful_work": 0.7444,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.63,
+            "jobs_finished": 132564,
+            "interruptions": 8,
+            "gpu_hours_redone": 24,
+            "gpu_hours_saving_and_restarting": 15,
+            "owner_wait_s_1_in_20_longer": null
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.7444,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.63,
+            "jobs_finished": 132564,
+            "interruptions": 15,
+            "gpu_hours_redone": 1,
+            "gpu_hours_saving_and_restarting": 21,
+            "owner_wait_s_1_in_20_longer": 113
+          }
+        },
+        "saves every 4 h": {
+          "lending": {
+            "gpus_doing_useful_work": 0.7444,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.63,
+            "jobs_finished": 132564,
+            "interruptions": 8,
+            "gpu_hours_redone": 56,
+            "gpu_hours_saving_and_restarting": 15,
+            "owner_wait_s_1_in_20_longer": null
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.7444,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.63,
+            "jobs_finished": 132564,
+            "interruptions": 8,
+            "gpu_hours_redone": 0,
+            "gpu_hours_saving_and_restarting": 20,
+            "owner_wait_s_1_in_20_longer": null
+          }
+        },
+        "half of the last-minute saves fail": {
+          "lending": {
+            "gpus_doing_useful_work": 0.7444,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.63,
+            "jobs_finished": 132564,
+            "interruptions": 8,
+            "gpu_hours_redone": 56,
+            "gpu_hours_saving_and_restarting": 15,
+            "owner_wait_s_1_in_20_longer": null
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.7444,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.63,
+            "jobs_finished": 132564,
+            "interruptions": 8,
+            "gpu_hours_redone": 56,
+            "gpu_hours_saving_and_restarting": 21,
+            "owner_wait_s_1_in_20_longer": null
+          }
+        },
+        "every last-minute save fails": {
+          "lending": {
+            "gpus_doing_useful_work": 0.7444,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.63,
+            "jobs_finished": 132564,
+            "interruptions": 8,
+            "gpu_hours_redone": 56,
+            "gpu_hours_saving_and_restarting": 15,
+            "owner_wait_s_1_in_20_longer": null
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.7444,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.63,
+            "jobs_finished": 132564,
+            "interruptions": 8,
+            "gpu_hours_redone": 58,
+            "gpu_hours_saving_and_restarting": 23,
+            "owner_wait_s_1_in_20_longer": null
+          }
+        }
+      }
+    },
+    "Saturn": {
+      "about": {
+        "days": "2020-04-17 to 2020-05-08",
+        "gpus": 2072,
+        "teams": 20,
+        "jobs": 117297,
+        "left_out_bigger_than_the_teams_share": 0,
+        "real_average_wait_h": 0.12
+      },
+      "ways": {
+        "fixed": {
+          "gpus_doing_useful_work": 0.8193,
+          "average_wait_h": 0.22,
+          "wait_h_1_in_10_longer": 0.09,
+          "average_time_to_finish_h": 1.26,
+          "jobs_finished": 117066,
+          "interruptions": 0,
+          "gpu_hours_redone": 0,
+          "gpu_hours_saving_and_restarting": 0,
+          "owner_wait_s_1_in_20_longer": null
+        },
+        "lending": {
+          "gpus_doing_useful_work": 0.8248,
+          "average_wait_h": 0.01,
+          "wait_h_1_in_10_longer": 0.0,
+          "average_time_to_finish_h": 1.06,
+          "jobs_finished": 117091,
+          "interruptions": 1547,
+          "gpu_hours_redone": 1259,
+          "gpu_hours_saving_and_restarting": 913,
+          "owner_wait_s_1_in_20_longer": 0
+        },
+        "lending, choice only": {
+          "gpus_doing_useful_work": 0.8248,
+          "average_wait_h": 0.01,
+          "wait_h_1_in_10_longer": 0.0,
+          "average_time_to_finish_h": 1.06,
+          "jobs_finished": 117091,
+          "interruptions": 2252,
+          "gpu_hours_redone": 757,
+          "gpu_hours_saving_and_restarting": 702,
+          "owner_wait_s_1_in_20_longer": 0
+        },
+        "lending, save only": {
+          "gpus_doing_useful_work": 0.8248,
+          "average_wait_h": 0.01,
+          "wait_h_1_in_10_longer": 0.0,
+          "average_time_to_finish_h": 1.05,
+          "jobs_finished": 117091,
+          "interruptions": 1084,
+          "gpu_hours_redone": 59,
+          "gpu_hours_saving_and_restarting": 930,
+          "owner_wait_s_1_in_20_longer": 60
+        },
+        "this": {
+          "gpus_doing_useful_work": 0.8248,
+          "average_wait_h": 0.01,
+          "wait_h_1_in_10_longer": 0.0,
+          "average_time_to_finish_h": 1.05,
+          "jobs_finished": 117091,
+          "interruptions": 1444,
+          "gpu_hours_redone": 51,
+          "gpu_hours_saving_and_restarting": 872,
+          "owner_wait_s_1_in_20_longer": 60
+        }
+      },
+      "other assumptions": {
+        "saves every 15 min": {
+          "lending": {
+            "gpus_doing_useful_work": 0.8248,
+            "average_wait_h": 0.01,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.05,
+            "jobs_finished": 117091,
+            "interruptions": 1582,
+            "gpu_hours_redone": 505,
+            "gpu_hours_saving_and_restarting": 878,
+            "owner_wait_s_1_in_20_longer": 0
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.8248,
+            "average_wait_h": 0.01,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.05,
+            "jobs_finished": 117091,
+            "interruptions": 1411,
+            "gpu_hours_redone": 28,
+            "gpu_hours_saving_and_restarting": 815,
+            "owner_wait_s_1_in_20_longer": 60
+          }
+        },
+        "saves every 4 h": {
+          "lending": {
+            "gpus_doing_useful_work": 0.8248,
+            "average_wait_h": 0.01,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.06,
+            "jobs_finished": 117091,
+            "interruptions": 2106,
+            "gpu_hours_redone": 2453,
+            "gpu_hours_saving_and_restarting": 941,
+            "owner_wait_s_1_in_20_longer": 0
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.8248,
+            "average_wait_h": 0.01,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.06,
+            "jobs_finished": 117091,
+            "interruptions": 1687,
+            "gpu_hours_redone": 65,
+            "gpu_hours_saving_and_restarting": 990,
+            "owner_wait_s_1_in_20_longer": 60
+          }
+        },
+        "half of the last-minute saves fail": {
+          "lending": {
+            "gpus_doing_useful_work": 0.8248,
+            "average_wait_h": 0.01,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.06,
+            "jobs_finished": 117091,
+            "interruptions": 1582,
+            "gpu_hours_redone": 1256,
+            "gpu_hours_saving_and_restarting": 929,
+            "owner_wait_s_1_in_20_longer": 0
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.8248,
+            "average_wait_h": 0.01,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.06,
+            "jobs_finished": 117091,
+            "interruptions": 1258,
+            "gpu_hours_redone": 494,
+            "gpu_hours_saving_and_restarting": 864,
+            "owner_wait_s_1_in_20_longer": 80
+          }
+        },
+        "every last-minute save fails": {
+          "lending": {
+            "gpus_doing_useful_work": 0.8248,
+            "average_wait_h": 0.01,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.06,
+            "jobs_finished": 117091,
+            "interruptions": 1548,
+            "gpu_hours_redone": 1259,
+            "gpu_hours_saving_and_restarting": 915,
+            "owner_wait_s_1_in_20_longer": 0
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.8248,
+            "average_wait_h": 0.01,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 1.06,
+            "jobs_finished": 117091,
+            "interruptions": 1217,
+            "gpu_hours_redone": 796,
+            "gpu_hours_saving_and_restarting": 923,
+            "owner_wait_s_1_in_20_longer": 111
+          }
+        }
+      }
+    },
+    "Uranus": {
+      "about": {
+        "days": "2020-06-22 to 2020-08-13",
+        "gpus": 2112,
+        "teams": 16,
+        "jobs": 115265,
+        "left_out_bigger_than_the_teams_share": 0,
+        "real_average_wait_h": 0.95
+      },
+      "ways": {
+        "fixed": {
+          "gpus_doing_useful_work": 0.7132,
+          "average_wait_h": 0.94,
+          "wait_h_1_in_10_longer": 3.0,
+          "average_time_to_finish_h": 2.85,
+          "jobs_finished": 114938,
+          "interruptions": 0,
+          "gpu_hours_redone": 0,
+          "gpu_hours_saving_and_restarting": 0,
+          "owner_wait_s_1_in_20_longer": null
+        },
+        "lending": {
+          "gpus_doing_useful_work": 0.7139,
+          "average_wait_h": 0.07,
+          "wait_h_1_in_10_longer": 0.14,
+          "average_time_to_finish_h": 1.98,
+          "jobs_finished": 114984,
+          "interruptions": 2842,
+          "gpu_hours_redone": 297,
+          "gpu_hours_saving_and_restarting": 308,
+          "owner_wait_s_1_in_20_longer": 0
+        },
+        "lending, choice only": {
+          "gpus_doing_useful_work": 0.7139,
+          "average_wait_h": 0.06,
+          "wait_h_1_in_10_longer": 0.14,
+          "average_time_to_finish_h": 1.98,
+          "jobs_finished": 114984,
+          "interruptions": 2776,
+          "gpu_hours_redone": 216,
+          "gpu_hours_saving_and_restarting": 318,
+          "owner_wait_s_1_in_20_longer": 0
+        },
+        "lending, save only": {
+          "gpus_doing_useful_work": 0.7139,
+          "average_wait_h": 0.07,
+          "wait_h_1_in_10_longer": 0.14,
+          "average_time_to_finish_h": 1.98,
+          "jobs_finished": 114984,
+          "interruptions": 2322,
+          "gpu_hours_redone": 18,
+          "gpu_hours_saving_and_restarting": 344,
+          "owner_wait_s_1_in_20_longer": 60
+        },
+        "this": {
+          "gpus_doing_useful_work": 0.7139,
+          "average_wait_h": 0.06,
+          "wait_h_1_in_10_longer": 0.14,
+          "average_time_to_finish_h": 1.97,
+          "jobs_finished": 114984,
+          "interruptions": 2124,
+          "gpu_hours_redone": 15,
+          "gpu_hours_saving_and_restarting": 351,
+          "owner_wait_s_1_in_20_longer": 60
+        }
+      },
+      "other assumptions": {
+        "saves every 15 min": {
+          "lending": {
+            "gpus_doing_useful_work": 0.7139,
+            "average_wait_h": 0.06,
+            "wait_h_1_in_10_longer": 0.14,
+            "average_time_to_finish_h": 1.98,
+            "jobs_finished": 114984,
+            "interruptions": 2814,
+            "gpu_hours_redone": 150,
+            "gpu_hours_saving_and_restarting": 305,
+            "owner_wait_s_1_in_20_longer": 0
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.7139,
+            "average_wait_h": 0.06,
+            "wait_h_1_in_10_longer": 0.14,
+            "average_time_to_finish_h": 1.98,
+            "jobs_finished": 114984,
+            "interruptions": 2112,
+            "gpu_hours_redone": 4,
+            "gpu_hours_saving_and_restarting": 344,
+            "owner_wait_s_1_in_20_longer": 60
+          }
+        },
+        "saves every 4 h": {
+          "lending": {
+            "gpus_doing_useful_work": 0.7139,
+            "average_wait_h": 0.07,
+            "wait_h_1_in_10_longer": 0.14,
+            "average_time_to_finish_h": 1.98,
+            "jobs_finished": 114984,
+            "interruptions": 2842,
+            "gpu_hours_redone": 529,
+            "gpu_hours_saving_and_restarting": 310,
+            "owner_wait_s_1_in_20_longer": 0
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.7139,
+            "average_wait_h": 0.06,
+            "wait_h_1_in_10_longer": 0.14,
+            "average_time_to_finish_h": 1.98,
+            "jobs_finished": 114984,
+            "interruptions": 2333,
+            "gpu_hours_redone": 56,
+            "gpu_hours_saving_and_restarting": 333,
+            "owner_wait_s_1_in_20_longer": 60
+          }
+        },
+        "half of the last-minute saves fail": {
+          "lending": {
+            "gpus_doing_useful_work": 0.7139,
+            "average_wait_h": 0.07,
+            "wait_h_1_in_10_longer": 0.14,
+            "average_time_to_finish_h": 1.98,
+            "jobs_finished": 114984,
+            "interruptions": 2843,
+            "gpu_hours_redone": 297,
+            "gpu_hours_saving_and_restarting": 309,
+            "owner_wait_s_1_in_20_longer": 0
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.7139,
+            "average_wait_h": 0.06,
+            "wait_h_1_in_10_longer": 0.14,
+            "average_time_to_finish_h": 1.98,
+            "jobs_finished": 114984,
+            "interruptions": 1990,
+            "gpu_hours_redone": 71,
+            "gpu_hours_saving_and_restarting": 366,
+            "owner_wait_s_1_in_20_longer": 79
+          }
+        },
+        "every last-minute save fails": {
+          "lending": {
+            "gpus_doing_useful_work": 0.7139,
+            "average_wait_h": 0.07,
+            "wait_h_1_in_10_longer": 0.14,
+            "average_time_to_finish_h": 1.98,
+            "jobs_finished": 114984,
+            "interruptions": 2838,
+            "gpu_hours_redone": 298,
+            "gpu_hours_saving_and_restarting": 306,
+            "owner_wait_s_1_in_20_longer": 0
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.7139,
+            "average_wait_h": 0.06,
+            "wait_h_1_in_10_longer": 0.14,
+            "average_time_to_finish_h": 1.98,
+            "jobs_finished": 114984,
+            "interruptions": 1796,
+            "gpu_hours_redone": 192,
+            "gpu_hours_saving_and_restarting": 390,
+            "owner_wait_s_1_in_20_longer": 120
+          }
+        }
+      }
+    },
+    "Venus": {
+      "about": {
+        "days": "2020-04-07 to 2020-07-06",
+        "gpus": 968,
+        "teams": 18,
+        "jobs": 51936,
+        "left_out_bigger_than_the_teams_share": 4256,
+        "real_average_wait_h": 0.33
+      },
+      "ways": {
+        "fixed": {
+          "gpus_doing_useful_work": 0.6597,
+          "average_wait_h": 1.08,
+          "wait_h_1_in_10_longer": 0.46,
+          "average_time_to_finish_h": 4.51,
+          "jobs_finished": 51856,
+          "interruptions": 0,
+          "gpu_hours_redone": 0,
+          "gpu_hours_saving_and_restarting": 0,
+          "owner_wait_s_1_in_20_longer": null
+        },
+        "lending": {
+          "gpus_doing_useful_work": 0.6599,
+          "average_wait_h": 0.0,
+          "wait_h_1_in_10_longer": 0.0,
+          "average_time_to_finish_h": 3.43,
+          "jobs_finished": 51862,
+          "interruptions": 111,
+          "gpu_hours_redone": 40,
+          "gpu_hours_saving_and_restarting": 42,
+          "owner_wait_s_1_in_20_longer": 0
+        },
+        "lending, choice only": {
+          "gpus_doing_useful_work": 0.6599,
+          "average_wait_h": 0.0,
+          "wait_h_1_in_10_longer": 0.0,
+          "average_time_to_finish_h": 3.43,
+          "jobs_finished": 51862,
+          "interruptions": 89,
+          "gpu_hours_redone": 20,
+          "gpu_hours_saving_and_restarting": 38,
+          "owner_wait_s_1_in_20_longer": 0
+        },
+        "lending, save only": {
+          "gpus_doing_useful_work": 0.6599,
+          "average_wait_h": 0.0,
+          "wait_h_1_in_10_longer": 0.0,
+          "average_time_to_finish_h": 3.43,
+          "jobs_finished": 51862,
+          "interruptions": 93,
+          "gpu_hours_redone": 6,
+          "gpu_hours_saving_and_restarting": 48,
+          "owner_wait_s_1_in_20_longer": 90
+        },
+        "this": {
+          "gpus_doing_useful_work": 0.6599,
+          "average_wait_h": 0.0,
+          "wait_h_1_in_10_longer": 0.0,
+          "average_time_to_finish_h": 3.43,
+          "jobs_finished": 51862,
+          "interruptions": 67,
+          "gpu_hours_redone": 1,
+          "gpu_hours_saving_and_restarting": 43,
+          "owner_wait_s_1_in_20_longer": 60
+        }
+      },
+      "other assumptions": {
+        "saves every 15 min": {
+          "lending": {
+            "gpus_doing_useful_work": 0.6599,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 3.43,
+            "jobs_finished": 51862,
+            "interruptions": 111,
+            "gpu_hours_redone": 19,
+            "gpu_hours_saving_and_restarting": 43,
+            "owner_wait_s_1_in_20_longer": 0
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.6599,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 3.43,
+            "jobs_finished": 51862,
+            "interruptions": 36,
+            "gpu_hours_redone": 0,
+            "gpu_hours_saving_and_restarting": 30,
+            "owner_wait_s_1_in_20_longer": 110
+          }
+        },
+        "saves every 4 h": {
+          "lending": {
+            "gpus_doing_useful_work": 0.6599,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 3.43,
+            "jobs_finished": 51862,
+            "interruptions": 111,
+            "gpu_hours_redone": 106,
+            "gpu_hours_saving_and_restarting": 42,
+            "owner_wait_s_1_in_20_longer": 0
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.6599,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 3.43,
+            "jobs_finished": 51862,
+            "interruptions": 91,
+            "gpu_hours_redone": 4,
+            "gpu_hours_saving_and_restarting": 50,
+            "owner_wait_s_1_in_20_longer": 60
+          }
+        },
+        "half of the last-minute saves fail": {
+          "lending": {
+            "gpus_doing_useful_work": 0.6599,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 3.43,
+            "jobs_finished": 51862,
+            "interruptions": 111,
+            "gpu_hours_redone": 40,
+            "gpu_hours_saving_and_restarting": 42,
+            "owner_wait_s_1_in_20_longer": 0
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.6599,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 3.43,
+            "jobs_finished": 51862,
+            "interruptions": 72,
+            "gpu_hours_redone": 16,
+            "gpu_hours_saving_and_restarting": 49,
+            "owner_wait_s_1_in_20_longer": 120
+          }
+        },
+        "every last-minute save fails": {
+          "lending": {
+            "gpus_doing_useful_work": 0.6599,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 3.43,
+            "jobs_finished": 51862,
+            "interruptions": 111,
+            "gpu_hours_redone": 40,
+            "gpu_hours_saving_and_restarting": 42,
+            "owner_wait_s_1_in_20_longer": 0
+          },
+          "this": {
+            "gpus_doing_useful_work": 0.6599,
+            "average_wait_h": 0.0,
+            "wait_h_1_in_10_longer": 0.0,
+            "average_time_to_finish_h": 3.43,
+            "jobs_finished": 51862,
+            "interruptions": 68,
+            "gpu_hours_redone": 35,
+            "gpu_hours_saving_and_restarting": 56,
+            "owner_wait_s_1_in_20_longer": 120
+          }
+        }
+      }
+    }
+  }
+}
