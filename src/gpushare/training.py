@@ -53,6 +53,7 @@ class SafeTraining:
 
     def steps(self, total: int) -> Iterator[int]:
         self.on_event("start", self.step)
+        log.info("start %d of this job, from step %d", self.run, self.step)
         try:
             while self.step < total:
                 self._stop_if_asked()
@@ -86,6 +87,7 @@ class SafeTraining:
         self.store.write(self.run, self.step, out.getbuffer(), deadline)
         self._last_save = time.monotonic()
         self.on_event("saved", self.step)
+        log.info("saved step %d, read back and checked", self.step)
 
     def _restore(self) -> int:
         save = self.store.newest_good()
@@ -111,6 +113,7 @@ class SafeTraining:
         if self._stop_by is None:
             return
         self.on_event("asked_to_stop", self.step)
+        log.info("asked to stop at step %d, saving first", self.step)
         try:
             self.save(self._stop_by)
         except OutOfTime:

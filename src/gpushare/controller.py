@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import re
 import signal
 import threading
 import time
@@ -28,6 +29,7 @@ from .fairness import Policy, nudge
 from .saves import Save, SaveStore
 
 log = logging.getLogger("gpushare")
+OWNER = re.compile(r"UID: ([0-9a-f-]+), JobUID")
 GROUP, VERSION = "kueue.x-k8s.io", "v1beta2"
 SAVES = "gpushare.dev/saves"  # job annotation: the folder its saves are in
 STOPS = "gpushare.dev/stopped-at"  # workload annotation: recent interruptions, newest last
@@ -97,13 +99,17 @@ class Controller:
         self.checked = CheckedSaves()
         self.nudged: set[str] = set()
         self.queues: set[str] = set()
-        self.waiting: dict[str, float] = {}
+        self.owed: set[str] = set()  # owners' jobs that cards were taken back for
+        self.timed: set[str] = set()
+        self.began = int(time.time())
 
     def round(self) -> None:
         workloads = self.crd.list_cluster_custom_object(GROUP, VERSION, "workloads")["items"]
         self.count_gpus(workloads)
         folders = self.save_folders()
         alive = set()
+        for w in workloads:
+            self.note_owner(w)
         for w in workloads:
             meta = w["metadata"]
             owner = next((o["name"] for o in meta.get("ownerReferences", [])), None)
@@ -144,15 +150,23 @@ class Controller:
                 found[job.metadata.namespace, job.metadata.name] = folder
         return found
 
+    def note_owner(self, w: dict) -> None:
+        """Kueue writes on a stopped borrower which job it made room for. That stays there for the
+        whole handover and after, so even one that's over between two of our rounds is timed."""
+        stopped = condition(w, "Preempted") or {}
+        found = OWNER.search(stopped.get("message", ""))
+        if stopped.get("status") == "True" and found and found[1] not in self.timed:
+            self.owed.add(found[1])
+
     def time_handover(self, w: dict) -> None:
         """For an owner's job that needed cards back: how long until it was running?"""
-        name = f"{w['metadata']['namespace']}/{w['metadata']['name']}"
-        reserved = condition(w, "QuotaReserved") or {}
-        if "preemption" in reserved.get("message", ""):
-            self.waiting[name] = when(w["metadata"]["creationTimestamp"])
-        elif name in self.waiting and is_true(w, "PodsReady"):
+        uid = w["metadata"].get("uid")
+        if uid in self.owed and is_true(w, "PodsReady") and not is_true(w, "Finished"):
             ready = when(condition(w, "PodsReady")["lastTransitionTime"])
-            HANDOVER.observe(ready - self.waiting.pop(name))
+            self.owed.discard(uid)
+            self.timed.add(uid)
+            if ready >= self.began:  # else the last copy of this controller has counted it
+                HANDOVER.observe(ready - when(w["metadata"]["creationTimestamp"]))
 
     def look_at(self, w: dict, job: str, folder: Path) -> None:
         admitted = condition(w, "Admitted")

@@ -93,3 +93,18 @@ def test_counts_gpus_and_drops_back_to_zero(ctl):
     assert c.IN_USE.labels("borrow")._value.get() == 8
     ctl.count_gpus([])
     assert c.IN_USE.labels("borrow")._value.get() == 0
+
+
+def test_a_handover_that_is_over_before_we_look_is_still_timed(ctl, monkeypatch):
+    now, times = int(time.time()), []
+    monkeypatch.setattr(c, "HANDOVER", NS(observe=times.append))
+    borrower = workload([("Preempted", True, now)])
+    borrower["status"]["conditions"][0]["message"] = (
+        "Preempted to accommodate a workload (UID: 0a-1b, JobUID: 2c-3d) due to reclamation"
+    )
+    owner = workload([("PodsReady", True, now + 3)])
+    owner["metadata"] |= {"uid": "0a-1b", "creationTimestamp": stamp(now)}
+    for _ in range(2):  # twice, to check it's counted once
+        ctl.note_owner(borrower)
+        ctl.time_handover(owner)
+    assert times == [3]

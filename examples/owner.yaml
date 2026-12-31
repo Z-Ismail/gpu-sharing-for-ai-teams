@@ -1,0 +1,23 @@
+# The fraud team's own job, on 8 of its own 12 GPUs. If they're lent out, borrowers are asked to
+# save and leave. It only waits, standing in for real work.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fraud-urgent
+  namespace: fraud
+  labels:
+    kueue.x-k8s.io/queue-name: guaranteed
+spec:
+  suspend: true
+  parallelism: 2
+  completions: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: work
+          image: gpushare/trainer:dev
+          imagePullPolicy: IfNotPresent
+          command: [sleep, "15"]
+          resources:
+            limits: {nvidia.com/gpu: 4}

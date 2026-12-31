@@ -29,6 +29,7 @@ data:
       type: prometheus
       uid: prom
       url: http://localhost:9090
+      jsonData: {timeInterval: 2s}
   dashboards.yml: |
     apiVersion: 1
     providers:
@@ -110,7 +111,7 @@ data:
       },
       {
        "id": 3,
-       "title": "Average time to hand cards back",
+       "title": "Average handover",
        "description": "",
        "type": "stat",
        "gridPos": {
@@ -141,7 +142,7 @@ data:
       },
       {
        "id": 4,
-       "title": "GPU time that had to be redone",
+       "title": "Work to redo",
        "description": "",
        "type": "stat",
        "gridPos": {
@@ -172,7 +173,7 @@ data:
       },
       {
        "id": 5,
-       "title": "Cards in use, by queue",
+       "title": "GPUs in use, by queue",
        "description": "",
        "type": "timeseries",
        "gridPos": {
@@ -246,7 +247,7 @@ data:
       },
       {
        "id": 7,
-       "title": "Jobs stopped, by whether they saved first",
+       "title": "Jobs stopped",
        "description": "",
        "type": "timeseries",
        "gridPos": {
