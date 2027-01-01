@@ -124,3 +124,7 @@ python sim/replay.py --data data        # unzip HeliosData's data.zip here first
 ## Data
 
 SenseTime Helios traces, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): Hu et al., *Characterization and Prediction of Deep Learning Workloads in Large-Scale GPU Datacenters*, SC '21. The data isn't included here. `results/replay.json` is derived from it.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). `results/replay.json` comes from the SenseTime data above and keeps its CC BY 4.0 credit.
