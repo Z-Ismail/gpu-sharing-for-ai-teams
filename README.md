@@ -108,7 +108,6 @@ python sim/replay.py --data data        # unzip HeliosData's data.zip here first
 | `deploy/monitoring` | Prometheus and a Grafana dashboard for the test cluster |
 | `tests` | Unit tests, the kill test and the cluster tests |
 | `sim` | The replay of SenseTime's record |
-| `page` | A step-through demo that replays the recorded runs. `python page/build.py` makes it |
 | `results` | The numbers above, as the tests wrote them |
 
 ## Limits
