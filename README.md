@@ -1,4 +1,4 @@
-# GPU Sharing for AI Teams
+# Shared GPU Platform for AI Teams
 
 Teams lend out graphics cards (GPUs) they aren't using, and get them back in seconds without anyone losing training work. Built with Kubernetes, Kueue, Python, PyTorch, Helm, Prometheus and Grafana.
 
