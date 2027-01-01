@@ -1,12 +1,29 @@
 # GPU Sharing for AI Teams
 
-Teams lend out graphics cards (GPUs) they aren't using, and get them back in seconds without anyone losing training work.
+Teams lend out graphics cards (GPUs) they aren't using, and get them back in seconds without anyone losing training work. Built with Kubernetes, Kueue, Python, PyTorch, Helm, Prometheus and Grafana.
 
 **The problem.** The fraud team has 12 GPUs and isn't using them this week. The search team could borrow them for a three-day training job. But when the fraud team wants them back, the search job is stopped and goes back to its last save, or finds that save broken. After that happens twice nobody wants to borrow, and expensive GPUs sit idle.
 
 **What this does.** It asks the borrowing job to save, reads the save back to check it, and only then hands over the GPUs. The job carries on later, and ends with exactly the model it would have had if nothing had happened.
 
 It's built on Kubernetes and [Kueue](https://kueue.sigs.k8s.io), which already handles queues and borrowing. This adds the part Kueue can't see: whether the work was safely saved.
+
+![A terminal beside a Grafana dashboard. Two borrowing jobs have saved and stopped with no work to redo, and the owner's urgent jobs are running on their GPUs.](docs/handover.jpg)
+
+## Architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
+  <img src="docs/architecture-light.png" alt="The fraud team asks Kueue for 8 GPUs. Kueue stops a borrowing job, which saves to shared storage. Kueue then starts the fraud team's job. The controller reads the saves, tells Kueue which job has least to lose, and sends measurements to Prometheus and Grafana.">
+</picture>
+
+1. The fraud team asks for 8 of its GPUs back.
+2. Kueue picks borrowers to stop. The controller has already told it which have the least unsaved work.
+3. Each borrower finishes its current step, saves, and reads the save back to check it.
+4. The fraud team's job starts as soon as the borrowers have left. They get 60 seconds at most by default.
+5. When GPUs are free again, the borrowers carry on from the step they saved.
+
+[docs/design.md](docs/design.md) explains each decision, what else was considered and what it costs.
 
 ## Results
 
@@ -82,9 +99,7 @@ python tests/chaos.py --kills 300
 python sim/replay.py --data data        # unzip HeliosData's data.zip here first
 ```
 
-## How it works
-
-[docs/design.md](docs/design.md) explains each decision, what else was considered and what it costs.
+## Where things are
 
 | Folder | What's in it |
 | --- | --- |
