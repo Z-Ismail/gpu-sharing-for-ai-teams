@@ -140,7 +140,7 @@ def main():
     a.add_argument("--steps", type=int, default=900)
     a.add_argument("--saver", choices=["safe", "plain"], default="safe")
     a.add_argument("--out")
-    a.add_argument("--record", help="also write each job's timeline here, for the page")
+    a.add_argument("--record", help="also write each job's timeline here")
     a = a.parse_args()
     folder = tempfile.mkdtemp(prefix="chaos-")
     start(folder, "untouched", a.steps).wait()
